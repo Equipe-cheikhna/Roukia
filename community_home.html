@@ -1,0 +1,124 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}Communauté — Centre Roukia{% endblock %}
+
+{% block content %}
+<section class="community-page section-pad">
+  <div class="container">
+    <div class="community-heading">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span>COMMUNAUTÉ CENTRE ROUKIA</span>
+        <h1>Bienvenue, {{ profile.nickname }}</h1>
+        <p>Participez aux discussions publiques ou démarrez une conversation privée. Les échanges se mettent à jour automatiquement.</p>
+      </div>
+      <div class="community-account-menu">
+        {% if profile.user_id %}
+        <span class="community-account-badge">Compte enregistré · données conservées</span>
+        {% if account_profiles.count > 1 %}
+        <form method="post" action="{% url 'accueil:community_change_profile' %}">
+          {% csrf_token %}
+          <label class="visually-hidden" for="community-profile-switch">Changer de pseudonyme</label>
+          <select id="community-profile-switch" name="profile_id" onchange="this.form.submit()">
+            {% for account_profile in account_profiles %}
+            <option value="{{ account_profile.pk }}" {% if account_profile.pk == profile.pk %}selected{% endif %}>{{ account_profile.nickname }}</option>
+            {% endfor %}
+          </select>
+        </form>
+        {% endif %}
+        <form method="post" action="{% url 'accueil:community_logout' %}">
+          {% csrf_token %}
+          <button class="text-button" type="submit">Se déconnecter</button>
+        </form>
+        {% else %}
+        <span class="community-account-badge community-guest-badge">Mode invité · pseudonyme lié à ce navigateur</span>
+        <a class="text-link" href="{% url 'accueil:community_register' %}">Créer un compte pour conserver mes données ↗</a>
+        {% endif %}
+        <a class="text-link" href="{% url 'accueil:publications' %}">Retour aux publications ↗</a>
+      </div>
+    </div>
+
+    <div class="community-notice">
+      Les messages texte et les notes vocales sont enregistrés sur le site. Les pseudonymes ne sont pas vérifiés; ne partagez pas d’informations sensibles.
+    </div>
+
+    <section class="community-forum-feature" aria-labelledby="community-forum-title">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span>ÉCHANGES ORGANISÉS</span>
+        <h2 id="community-forum-title">Forum islamique</h2>
+        <p>Posez des questions, publiez des sujets et échangez dans sept rubriques thématiques, avec une charte et une équipe de modération.</p>
+        <div class="community-forum-categories">
+          {% for forum_category in forum_categories %}
+          <a href="{% url 'accueil:community_forum_category' forum_category.slug %}">{{ forum_category.name_fr }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="community-forum-actions">
+        {% if forum_unread_count %}
+        <a class="community-account-badge" href="{% url 'accueil:community_forum_notifications' %}">{{ forum_unread_count }} nouvelle(s) réponse(s)</a>
+        {% endif %}
+        <a class="button button-dark" href="{% url 'accueil:community_forum' %}">Entrer dans le forum <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="community-section" aria-labelledby="community-rooms-title">
+      <div class="community-section-heading">
+        <div>
+          <span class="eyebrow"><span class="eyebrow-dot"></span>ÉCHANGES OUVERTS</span>
+          <h2 id="community-rooms-title">Salons publics</h2>
+        </div>
+      </div>
+      {% if rooms %}
+      <div class="community-room-grid">
+        {% for room in rooms %}
+        <a class="community-room-card" href="{% url 'accueil:community_room' room.slug %}">
+          <span class="community-room-icon" aria-hidden="true">◉</span>
+          <h3>{{ room.name }}</h3>
+          <p>{{ room.description|default:"Rejoignez la discussion avec la communauté." }}</p>
+          <span class="text-link">Entrer dans le salon ↗</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="publication-empty">Aucun salon public n’est ouvert pour le moment.</p>
+      {% endif %}
+    </section>
+
+    <section class="community-section community-private-section" aria-labelledby="community-private-title">
+      <div class="community-section-heading">
+        <div>
+          <span class="eyebrow"><span class="eyebrow-dot"></span>ÉCHANGES PRIVÉS</span>
+          <h2 id="community-private-title">Conversations privées</h2>
+        </div>
+      </div>
+      <form class="community-private-form" method="post" action="{% url 'accueil:community_start_private' %}">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="{{ private_form.nickname.id_for_label }}">{{ private_form.nickname.label }}</label>
+          {{ private_form.nickname }}
+          {% for error in private_form.nickname.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="button button-dark" type="submit">Démarrer une conversation <span aria-hidden="true">↗</span></button>
+      </form>
+
+      {% if conversations %}
+      <div class="community-conversation-list">
+        {% for conversation in conversations %}
+        <a class="community-conversation-card" href="{% url 'accueil:community_private' conversation.pk %}">
+          <span class="community-avatar" aria-hidden="true">
+            {% if conversation.participant_a_id == profile.pk %}{{ conversation.participant_b.nickname|first|upper }}{% else %}{{ conversation.participant_a.nickname|first|upper }}{% endif %}
+          </span>
+          <span class="community-conversation-copy">
+            <strong>{% if conversation.participant_a_id == profile.pk %}{{ conversation.participant_b.nickname }}{% else %}{{ conversation.participant_a.nickname }}{% endif %}</strong>
+            <span>Conversation privée · Texte et notes vocales</span>
+          </span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="community-empty-note">Vos conversations privées apparaîtront ici.</p>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}

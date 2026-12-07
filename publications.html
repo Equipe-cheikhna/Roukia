@@ -1,0 +1,71 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}{% if request.LANGUAGE_CODE == "ar" %}المنشورات — مركز رقية{% else %}Publications — Centre Roukia{% endif %}{% endblock %}
+
+{% block content %}
+<section class="publication-page section-pad">
+  <div class="container">
+    <div class="section-heading publication-heading">
+      <span class="eyebrow"><span class="eyebrow-dot"></span>{% if request.LANGUAGE_CODE == "ar" %}الموارد والأخبار{% else %}RESSOURCES ET ACTUALITÉS{% endif %}</span>
+      <h1>{% if request.LANGUAGE_CODE == "ar" %}منشورات المركز{% else %}Les publications du Centre{% endif %}</h1>
+      <p>{% if request.LANGUAGE_CODE == "ar" %}نصوص وصور ومقاطع صوتية ومرئية وملفات يشاركها المركز.{% else %}Retrouvez ici les textes, images, vidéos, audios et documents partagés par le Centre.{% endif %}</p>
+    </div>
+
+    {% if page.object_list %}
+    <div class="publication-grid">
+      {% for publication in page %}
+      <article class="publication-card">
+        {% if publication.category %}<p class="publication-category">{{ publication.category }}</p>{% endif %}
+        <h2>{{ publication.title }}</h2>
+        <p class="publication-date">{{ publication.created_at|date:"j F Y" }}</p>
+        {% if publication.content %}<div class="publication-copy">{{ publication.content|linebreaksbr }}</div>{% endif %}
+        {% if publication.attachments.all %}
+        <div class="publication-attachments">
+          {% for attachment in publication.attachments.all %}
+            {% if attachment.kind == "image" %}
+            <a class="publication-image-link" href="{{ attachment.file.url }}" target="_blank" rel="noopener noreferrer">
+              <img class="publication-image" src="{{ attachment.file.url }}" alt="{{ publication.title }}" loading="lazy">
+            </a>
+            {% elif attachment.kind == "video" %}
+            <video class="publication-player" controls preload="metadata">
+              <source src="{{ attachment.file.url }}">
+              {% if request.LANGUAGE_CODE == "ar" %}متصفحك لا يدعم تشغيل الفيديو.{% else %}Votre navigateur ne peut pas lire cette vidéo.{% endif %}
+            </video>
+            {% elif attachment.kind == "audio" %}
+            <audio class="publication-player" controls preload="metadata">
+              <source src="{{ attachment.file.url }}">
+              {% if request.LANGUAGE_CODE == "ar" %}متصفحك لا يدعم تشغيل الصوت.{% else %}Votre navigateur ne peut pas lire cet audio.{% endif %}
+            </audio>
+            {% else %}
+            <a class="publication-document" href="{{ attachment.file.url }}" target="_blank" rel="noopener noreferrer">
+              <span aria-hidden="true">↗</span> {{ attachment }}
+            </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% endif %}
+        <a class="button button-dark publication-comment-link" href="{% url 'accueil:publication_detail' publication.pk %}">
+          {% if request.LANGUAGE_CODE == "ar" %}اقرأ الآراء وأضف تعليقاً{% else %}Lire les avis et laisser un commentaire{% endif %}
+          <span aria-hidden="true">↗</span>
+          <span class="publication-comment-count">({{ publication.comments.count }})</span>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="publication-empty">
+      <h2>{% if request.LANGUAGE_CODE == "ar" %}لا توجد منشورات بعد{% else %}Aucune publication pour le moment{% endif %}</h2>
+      <p>{% if request.LANGUAGE_CODE == "ar" %}ستظهر هنا المنشورات الجديدة للمركز.{% else %}Les prochains partages du Centre apparaîtront ici.{% endif %}</p>
+    </div>
+    {% endif %}
+
+    {% if page.has_other_pages %}
+    <nav class="publication-pagination" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}صفحات المنشورات{% else %}Pages des publications{% endif %}">
+      {% if page.has_previous %}<a class="button button-dark" href="?page={{ page.previous_page_number }}">{% if request.LANGUAGE_CODE == "ar" %}السابق{% else %}Précédent{% endif %}</a>{% endif %}
+      <span>{% if request.LANGUAGE_CODE == "ar" %}صفحة{% else %}Page{% endif %} {{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="button button-dark" href="?page={{ page.next_page_number }}">{% if request.LANGUAGE_CODE == "ar" %}التالي{% else %}Suivant{% endif %}</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

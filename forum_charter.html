@@ -1,0 +1,24 @@
+<details class="forum-charter">
+  <summary>{% if request.LANGUAGE_CODE == "ar" %}ميثاق النقاش{% else %}Lire la charte du forum{% endif %}</summary>
+  <ol>
+    {% if request.LANGUAGE_CODE == "ar" %}
+    <li>احترام القرآن والسنة.</li>
+    <li>احترام العلماء والخلافات المعتبرة.</li>
+    <li>عدم إهانة الآخرين أو التقليل من شأنهم.</li>
+    <li>ذكر الأدلة عند طرح المسائل الدينية.</li>
+    <li>عدم إصدار الفتاوى دون علم واختصاص.</li>
+    <li>عدم اتهام أحد بالسحر أو المس دون دليل.</li>
+    <li>عدم نشر المعلومات الخاصة بالآخرين.</li>
+    <li>احترام قرارات الإشراف على النقاش.</li>
+    {% else %}
+    <li>Respecter le Coran et la Sunna.</li>
+    <li>Respecter les savants et les divergences reconnues.</li>
+    <li>Ne pas insulter ni humilier les autres membres.</li>
+    <li>Présenter des références lorsqu’on avance une affirmation religieuse.</li>
+    <li>Ne pas publier de fatwa sans compétence suffisante.</li>
+    <li>Ne pas accuser une personne de sorcellerie ou de possession sans preuve.</li>
+    <li>Ne pas partager les informations privées d’autrui.</li>
+    <li>Accepter la modération des discussions.</li>
+    {% endif %}
+  </ol>
+</details>

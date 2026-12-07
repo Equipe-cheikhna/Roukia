@@ -1,0 +1,7 @@
+{% if messages %}
+<div class="forum-flash-messages">
+  {% for message in messages %}
+  <p class="{% if 'error' in message.tags %}error-message{% else %}success-message{% endif %}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</p>
+  {% endfor %}
+</div>
+{% endif %}

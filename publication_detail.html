@@ -1,0 +1,90 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}{{ publication.title }} — Centre Roukia{% endblock %}
+
+{% block content %}
+<section class="publication-page section-pad">
+  <div class="container publication-detail-layout">
+    <article class="publication-card publication-detail-card">
+      {% if publication.category %}<p class="publication-category">{{ publication.category }}</p>{% endif %}
+      <h1>{{ publication.title }}</h1>
+      <p class="publication-date">{{ publication.created_at|date:"j F Y" }}</p>
+      {% if publication.content %}<div class="publication-copy">{{ publication.content|linebreaksbr }}</div>{% endif %}
+      {% if publication.attachments.all %}
+      <div class="publication-attachments">
+        {% for attachment in publication.attachments.all %}
+          {% if attachment.kind == "image" %}
+          <a class="publication-image-link" href="{{ attachment.file.url }}" target="_blank" rel="noopener noreferrer">
+            <img class="publication-image" src="{{ attachment.file.url }}" alt="{{ publication.title }}" loading="lazy">
+          </a>
+          {% elif attachment.kind == "video" %}
+          <video class="publication-player" controls preload="metadata">
+            <source src="{{ attachment.file.url }}">
+            {% if request.LANGUAGE_CODE == "ar" %}متصفحك لا يدعم تشغيل الفيديو.{% else %}Votre navigateur ne peut pas lire cette vidéo.{% endif %}
+          </video>
+          {% elif attachment.kind == "audio" %}
+          <audio class="publication-player" controls preload="metadata">
+            <source src="{{ attachment.file.url }}">
+            {% if request.LANGUAGE_CODE == "ar" %}متصفحك لا يدعم تشغيل الصوت.{% else %}Votre navigateur ne peut pas lire cet audio.{% endif %}
+          </audio>
+          {% else %}
+          <a class="publication-document" href="{{ attachment.file.url }}" target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">↗</span> {{ attachment }}
+          </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </article>
+
+    <section class="publication-comments" aria-labelledby="publication-comments-title">
+      <div class="publication-comments-heading">
+        <div>
+          <span class="eyebrow"><span class="eyebrow-dot"></span>{% if request.LANGUAGE_CODE == "ar" %}آراء القراء{% else %}VOS AVIS{% endif %}</span>
+          <h2 id="publication-comments-title">{% if request.LANGUAGE_CODE == "ar" %}التعليقات{% else %}Commentaires{% endif %} <span>({{ publication.comments.count }})</span></h2>
+        </div>
+        <a class="text-link" href="{% url 'accueil:publications' %}">{% if request.LANGUAGE_CODE == "ar" %}العودة إلى المنشورات{% else %}Retour aux publications{% endif %} ↗</a>
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}<p class="success-message" role="status">{{ message }}</p>{% endfor %}
+      {% endif %}
+
+      {% if publication.comments.all %}
+      <div class="publication-comment-list">
+        {% for comment in publication.comments.all %}
+        <article class="publication-comment">
+          <div class="publication-comment-meta">
+            <h3>{{ comment.author_name }}</h3>
+            <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"j F Y, H:i" }}</time>
+          </div>
+          <p>{{ comment.body|linebreaksbr }}</p>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="publication-empty publication-no-comments">{% if request.LANGUAGE_CODE == "ar" %}كن أول من يشارك رأيه.{% else %}Soyez la première personne à donner votre avis.{% endif %}</p>
+      {% endif %}
+
+      <form class="publication-comment-form" method="post">
+        {% csrf_token %}
+        <h3>{% if request.LANGUAGE_CODE == "ar" %}اكتب تعليقك{% else %}Laisser un commentaire{% endif %}</h3>
+        <p class="publication-comment-notice">{% if request.LANGUAGE_CODE == "ar" %}سيظهر تعليقك مباشرة على الموقع. لا تكتب معلومات شخصية حساسة.{% else %}Votre commentaire sera publié immédiatement. N’y indiquez pas d’informations personnelles sensibles.{% endif %}</p>
+        <div class="comment-honeypot-field" aria-hidden="true">{{ comment_form.website }}</div>
+        {% for error in comment_form.website.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        <div class="form-field">
+          <label for="{{ comment_form.author_name.id_for_label }}">{{ comment_form.author_name.label }}</label>
+          {{ comment_form.author_name }}
+          {% for error in comment_form.author_name.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-field">
+          <label for="{{ comment_form.body.id_for_label }}">{{ comment_form.body.label }}</label>
+          {{ comment_form.body }}
+          {% for error in comment_form.body.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="button button-dark" type="submit">{% if request.LANGUAGE_CODE == "ar" %}نشر التعليق{% else %}Publier mon commentaire{% endif %} <span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+  </div>
+</section>
+{% endblock %}

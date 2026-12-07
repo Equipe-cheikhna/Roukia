@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="{{ request.LANGUAGE_CODE }}" dir="{% if request.LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf4ff">
+  <meta name="description" content="{% block meta_description %}{{ site_text.home.description }}{% endblock %}">
+  <title>{% block title %}{{ site_text.home.title }}{% endblock %}</title>
+  <link rel="icon" href="{% static 'accueil/roukia-mark.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'accueil/style.css' %}?v=5">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">{{ site_text.base.skip_link }}</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'accueil:home' %}" aria-label="{% block brand_aria %}{{ site_text.base.home_aria }}{% endblock %}">
+        {% block header_brand_content %}
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">CENTRE <strong>ROUKIA</strong></span>
+        {% endblock %}
+      </a>
+      <nav class="main-nav" aria-label="{{ site_text.base.nav_aria }}">
+        <a href="{% url 'accueil:home' %}#accueil">{{ site_text.base.home }}</a>
+        <a href="{% url 'accueil:home' %}#apropos">{{ site_text.base.approach }}</a>
+        <a href="{% url 'accueil:ruqya' %}">{{ site_text.base.ruqya }}</a>
+        <a href="{% url 'accueil:publications' %}">{{ site_text.base.publications }}</a>
+        <a href="{% url 'accueil:community_forum' %}">{{ site_text.base.community }}</a>
+        <a href="{% url 'accueil:founder' %}">{{ site_text.base.founder }}</a>
+        {% if request.user.is_staff %}
+        <a href="{% url 'accueil:manage_publications' %}">{{ site_text.base.manage_publications }}</a>
+        {% endif %}
+        <a href="{% url 'accueil:home' %}#contact">{{ site_text.base.contact }}</a>
+      </nav>
+      <form class="language-switcher" action="{% url 'set_language' %}" method="post" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}اختر اللغة{% else %}Choisir la langue{% endif %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" name="language" value="fr" aria-pressed="{% if request.LANGUAGE_CODE == 'fr' %}true{% else %}false{% endif %}">FR</button>
+        <button type="submit" name="language" value="ar" aria-pressed="{% if request.LANGUAGE_CODE == 'ar' %}true{% else %}false{% endif %}">العربية</button>
+      </form>
+      <a class="header-cta" href="{% url 'accueil:home' %}#contact">{{ site_text.base.contact_cta }} <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="{% url 'accueil:home' %}">
+        {% block footer_brand_content %}
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">CENTRE <strong>ROUKIA</strong></span>
+        {% endblock %}
+      </a>
+      <p>{% block footer_tagline %}{{ site_text.base.footer_tagline }}{% endblock %}</p>
+      <span class="copyright">© {% now "Y" %} {% block footer_copyright %}{{ site_text.base.copyright }}{% endblock %}</span>
+    </div>
+  </footer>
+</body>
+</html>

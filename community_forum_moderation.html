@@ -1,0 +1,90 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}Modération du forum — Centre Roukia{% endblock %}
+
+{% block content %}
+<section class="community-page section-pad forum-page">
+  <div class="container">
+    {% include "accueil/partials/community_messages.html" %}
+    <a class="text-link forum-back-link" href="{% url 'accueil:community_forum' %}">← Retour au forum</a>
+    <header class="forum-heading">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span>ESPACE ÉQUIPE</span>
+        <h1>Modération du forum</h1>
+        <p>Examinez les signalements, masquez les contenus qui enfreignent la charte et vérifiez les réponses relues par l’équipe.</p>
+      </div>
+      <a class="button button-light" href="{% url 'admin:accueil_forumreport_changelist' %}">Administration complète ↗</a>
+    </header>
+    <section class="forum-moderation-section">
+      <h2>Signalements à examiner <span>({{ reports|length }})</span></h2>
+      {% if reports %}
+      <div class="forum-moderation-list">
+        {% for report in reports %}
+        <article class="forum-moderation-card">
+          <div class="forum-moderation-meta">
+            <strong>{{ report.get_reason_display }}</strong>
+            <span>Signalé par {{ report.reported_by.nickname }} · {{ report.created_at|date:"j F Y, H:i" }}</span>
+          </div>
+          {% if report.topic %}
+          <p><strong>Sujet : </strong><a href="{% url 'accueil:community_forum_topic' report.topic_id %}">{{ report.topic.title }}</a></p>
+          <blockquote>{{ report.topic.body|truncatechars:400 }}</blockquote>
+          {% else %}
+          <p><strong>Réponse au sujet : </strong><a href="{% url 'accueil:community_forum_topic' report.reply.topic_id %}">{{ report.reply.topic.title }}</a></p>
+          <blockquote>{{ report.reply.body|truncatechars:400 }}</blockquote>
+          {% endif %}
+          {% if report.details %}<p><strong>Précisions :</strong> {{ report.details }}</p>{% endif %}
+          <div class="forum-post-actions">
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="report_id" value="{{ report.pk }}">
+              <input type="hidden" name="action" value="hide">
+              <button class="button button-dark forum-moderation-danger" type="submit">Masquer le contenu et clôturer</button>
+            </form>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="report_id" value="{{ report.pk }}">
+              <input type="hidden" name="action" value="dismiss">
+              <button class="button button-light" type="submit">Classer sans suite</button>
+            </form>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="report_id" value="{{ report.pk }}">
+              <input type="hidden" name="action" value="review">
+              <button class="text-button" type="submit">Marquer comme examiné</button>
+            </form>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="forum-empty-state"><p>Aucun signalement en attente.</p></div>
+      {% endif %}
+    </section>
+
+    <section class="forum-moderation-section">
+      <h2>Réponses à relire</h2>
+      {% if replies_to_review %}
+      <div class="forum-moderation-list">
+        {% for reply in replies_to_review %}
+        <article class="forum-moderation-card">
+          <div class="forum-moderation-meta">
+            <a href="{% url 'accueil:community_forum_topic' reply.topic_id %}">{{ reply.topic.title }}</a>
+            <span>{{ reply.author.nickname }} · {{ reply.created_at|date:"j F Y, H:i" }}</span>
+          </div>
+          <blockquote>{{ reply.body|truncatechars:400 }}</blockquote>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="reply_id" value="{{ reply.pk }}">
+            <input type="hidden" name="action" value="verify_reply">
+            <button class="button button-dark" type="submit">✓ Vérifier cette réponse</button>
+          </form>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="forum-empty-state"><p>Aucune réponse visible à relire.</p></div>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}

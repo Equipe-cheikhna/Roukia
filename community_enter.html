@@ -1,0 +1,35 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}Rejoindre la communauté — Centre Roukia{% endblock %}
+
+{% block content %}
+<section class="community-page section-pad">
+  <div class="container community-entry-card">
+    <span class="eyebrow"><span class="eyebrow-dot"></span>COMMUNAUTÉ CENTRE ROUKIA</span>
+    <h1>{% if request.user.is_authenticated %}Créer votre profil communautaire{% else %}Rejoindre les discussions{% endif %}</h1>
+    <p>{% if request.user.is_authenticated %}Choisissez un pseudonyme à rattacher à votre compte. Vos discussions seront conservées lorsque vous vous reconnecterez.{% else %}Créez un compte pour retrouver vos discussions, ou continuez en invité avec un pseudonyme lié à ce navigateur.{% endif %}</p>
+    <form class="community-entry-form" method="post">
+      {% csrf_token %}
+      <div class="form-field">
+        <label for="{{ form.nickname.id_for_label }}">{{ form.nickname.label }}</label>
+        {{ form.nickname }}
+        {% for error in form.nickname.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <button class="button button-dark" type="submit">{% if request.user.is_authenticated %}Créer mon profil{% else %}Continuer en invité{% endif %} <span aria-hidden="true">↗</span></button>
+    </form>
+    {% if not request.user.is_authenticated %}
+    <div class="community-account-actions">
+      <a class="button button-dark" href="{% url 'accueil:community_register' %}">Créer un compte et conserver mes données</a>
+      <a class="text-link" href="{% url 'accueil:community_login' %}">J’ai déjà un compte</a>
+    </div>
+    {% endif %}
+    <aside class="community-privacy-note">
+      {% if request.user.is_authenticated %}
+      Vos messages et conversations seront rattachés à votre compte et conservés dans la base de données.
+      {% else %}
+      Aucun e-mail ni mot de passe n’est demandé. Votre pseudonyme est lié à ce navigateur : si vous effacez ses cookies ou changez d’appareil, vous ne pourrez pas récupérer cet identifiant.
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

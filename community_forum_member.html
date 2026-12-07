@@ -1,0 +1,51 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}Profil de {{ member.nickname }} — Forum{% endblock %}
+
+{% block content %}
+<section class="community-page section-pad forum-page">
+  <div class="container forum-thread-container">
+    <a class="text-link forum-back-link" href="{% url 'accueil:community_forum' %}">← Retour au forum</a>
+    <header class="forum-member-header">
+      <span class="community-avatar forum-member-avatar" aria-hidden="true">{{ member.nickname|first|upper }}</span>
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span>PROFIL COMMUNAUTAIRE</span>
+        <h1>{{ member.nickname }}</h1>
+        <p>Membre depuis le {{ member.created_at|date:"j F Y" }}</p>
+      </div>
+    </header>
+    <section class="forum-member-section">
+      <h2>Sujets publiés</h2>
+      {% if topics %}
+      <div class="forum-topic-list">
+        {% for topic in topics %}
+        <article class="forum-topic-card">
+          <div class="forum-topic-card-main">
+            <a class="forum-topic-title" href="{% url 'accueil:community_forum_topic' topic.pk %}">{{ topic.title }}</a>
+            <p>{{ topic.body|truncatechars:180 }}</p>
+            <span class="forum-topic-meta">{% if request.LANGUAGE_CODE == "ar" %}{{ topic.category.name_ar }}{% else %}{{ topic.category.name_fr }}{% endif %} · {{ topic.created_at|date:"j F Y" }}</span>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}<p class="forum-empty-note">Aucun sujet publié.</p>{% endif %}
+    </section>
+    <section class="forum-member-section">
+      <h2>Réponses récentes</h2>
+      {% if replies %}
+      <div class="forum-topic-list">
+        {% for reply in replies %}
+        <article class="forum-topic-card">
+          <div class="forum-topic-card-main">
+            <a class="forum-topic-title" href="{% url 'accueil:community_forum_topic' reply.topic_id %}#reponse-{{ reply.pk }}">{{ reply.topic.title }}</a>
+            <p>{{ reply.body|truncatechars:180 }}</p>
+            <span class="forum-topic-meta">{{ reply.created_at|date:"j F Y" }}{% if reply.is_verified %} · ✓ Réponse vérifiée par l’équipe{% endif %}</span>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}<p class="forum-empty-note">Aucune réponse publiée.</p>{% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}{% if request.LANGUAGE_CODE == "ar" %}المنتدى الإسلامي — مركز رقية{% else %}Forum islamique — Centre Roukia{% endif %}{% endblock %}
+
+{% block content %}
+<section class="community-page section-pad forum-page">
+  <div class="container">
+    {% include "accueil/partials/community_messages.html" %}
+    <header class="forum-heading">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span>{% if request.LANGUAGE_CODE == "ar" %}مجتمع التعلم والحوار{% else %}COMMUNAUTÉ D’APPRENTISSAGE{% endif %}</span>
+        <h1>{% if category %}{% if request.LANGUAGE_CODE == "ar" %}{{ category.name_ar }}{% else %}{{ category.name_fr }}{% endif %}{% else %}{% if request.LANGUAGE_CODE == "ar" %}المنتدى الإسلامي{% else %}Forum islamique{% endif %}{% endif %}</h1>
+        <p>{% if category %}{% if request.LANGUAGE_CODE == "ar" %}{{ category.description_ar }}{% else %}{{ category.description_fr }}{% endif %}{% else %}{% if request.LANGUAGE_CODE == "ar" %}مساحات منظمة للأسئلة والتعلم وتبادل المعارف باحترام.{% else %}Des espaces organisés pour poser vos questions, apprendre et échanger dans le respect.{% endif %}{% endif %}</p>
+      </div>
+      <div class="forum-heading-actions">
+        {% if profile %}
+        <a class="button button-dark" href="{% url 'accueil:community_forum_new_topic' %}">{% if request.LANGUAGE_CODE == "ar" %}نشر موضوع{% else %}Publier un sujet{% endif %} <span aria-hidden="true">↗</span></a>
+        <a class="forum-notification-link" href="{% url 'accueil:community_forum_notifications' %}">
+          {% if request.LANGUAGE_CODE == "ar" %}الإشعارات{% else %}Notifications{% endif %}
+          {% if forum_unread_count %}<span class="forum-unread-count">{{ forum_unread_count }}</span>{% endif %}
+        </a>
+        {% else %}
+        <a class="button button-dark" href="{% url 'accueil:community_enter' %}">{% if request.LANGUAGE_CODE == "ar" %}انضم إلى المجتمع{% else %}Rejoindre le forum{% endif %} <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="{% url 'accueil:community_register' %}">{% if request.LANGUAGE_CODE == "ar" %}إنشاء حساب وحفظ بياناتي{% else %}Créer un compte{% endif %}</a>
+        {% endif %}
+        {% if request.user.is_staff %}
+        <a class="text-link" href="{% url 'accueil:community_forum_moderation' %}">{% if request.LANGUAGE_CODE == "ar" %}الإشراف{% else %}Modération{% endif %} ↗</a>
+        {% endif %}
+      </div>
+    </header>
+
+    {% if profile and forum_notifications %}
+    <aside class="forum-notification-preview" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}إشعارات جديدة{% else %}Nouvelles réponses{% endif %}">
+      <strong>{% if request.LANGUAGE_CODE == "ar" %}لديك {{ forum_unread_count }} إشعار جديد{% else %}{{ forum_unread_count }} nouvelle(s) réponse(s){% endif %}</strong>
+      {% for notification in forum_notifications %}
+      <a href="{% url 'accueil:community_forum_open_notification' notification.pk %}">{{ notification.reply.author.nickname }} · {{ notification.reply.topic.title }}</a>
+      {% endfor %}
+    </aside>
+    {% endif %}
+
+    {% include "accueil/partials/forum_charter.html" %}
+
+    <nav class="forum-category-grid" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}أقسام المنتدى{% else %}Rubriques du forum{% endif %}">
+      <a class="forum-category-card{% if not category %} forum-category-card-active{% endif %}" href="{% url 'accueil:community_forum' %}">
+        <strong>{% if request.LANGUAGE_CODE == "ar" %}كل الأقسام{% else %}Toutes les rubriques{% endif %}</strong>
+        <span>{% if request.LANGUAGE_CODE == "ar" %}استكشف جميع المواضيع{% else %}Explorer tous les sujets{% endif %}</span>
+      </a>
+      {% for forum_category in forum_categories %}
+      <a class="forum-category-card{% if category.pk == forum_category.pk %} forum-category-card-active{% endif %}" href="{% url 'accueil:community_forum_category' forum_category.slug %}">
+        <strong>{% if request.LANGUAGE_CODE == "ar" %}{{ forum_category.name_ar }}{% else %}{{ forum_category.name_fr }}{% endif %}</strong>
+        <span>{% if request.LANGUAGE_CODE == "ar" %}{{ forum_category.description_ar }}{% else %}{{ forum_category.description_fr }}{% endif %}</span>
+      </a>
+      {% endfor %}
+    </nav>
+
+    <section class="forum-topic-section" aria-labelledby="forum-topics-heading">
+      <div class="forum-topic-toolbar">
+        <div>
+          <span class="eyebrow"><span class="eyebrow-dot"></span>{% if request.LANGUAGE_CODE == "ar" %}مشاركات الأعضاء{% else %}ÉCHANGES DES MEMBRES{% endif %}</span>
+          <h2 id="forum-topics-heading">{% if request.LANGUAGE_CODE == "ar" %}المواضيع والأسئلة{% else %}Sujets et questions{% endif %}</h2>
+        </div>
+        <form class="forum-search-form" method="get" role="search">
+          <label class="visually-hidden" for="forum-search">{% if request.LANGUAGE_CODE == "ar" %}ابحث في المواضيع{% else %}Rechercher un sujet{% endif %}</label>
+          <input id="forum-search" type="search" name="q" value="{{ query }}" placeholder="{% if request.LANGUAGE_CODE == 'ar' %}بحث في المنتدى{% else %}Rechercher dans le forum{% endif %}" maxlength="100">
+          <button class="button button-dark" type="submit">{% if request.LANGUAGE_CODE == "ar" %}بحث{% else %}Rechercher{% endif %}</button>
+        </form>
+      </div>
+      {% if page.object_list %}
+      <div class="forum-topic-list">
+        {% for topic in page %}
+        <article class="forum-topic-card">
+          <div class="forum-topic-card-main">
+            <a class="forum-topic-title" href="{% url 'accueil:community_forum_topic' topic.pk %}">{{ topic.title }}</a>
+            <p>{{ topic.body|truncatechars:240 }}</p>
+            <div class="forum-topic-meta">
+              <a href="{% url 'accueil:community_forum_member' topic.author_id %}">{{ topic.author.nickname }}</a>
+              <time datetime="{{ topic.created_at|date:'c' }}">{{ topic.created_at|date:"j F Y, H:i" }}</time>
+              <span>{% if request.LANGUAGE_CODE == "ar" %}{{ topic.category.name_ar }}{% else %}{{ topic.category.name_fr }}{% endif %}</span>
+            </div>
+          </div>
+          <a class="forum-reply-count" href="{% url 'accueil:community_forum_topic' topic.pk %}#reponses" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}عدد الردود{% else %}Nombre de réponses{% endif %}">
+            <strong>{{ topic.visible_reply_count }}</strong>
+            <span>{% if request.LANGUAGE_CODE == "ar" %}ردود{% else %}réponse{{ topic.visible_reply_count|pluralize }}{% endif %}</span>
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="forum-empty-state">
+        <h3>{% if query %}{% if request.LANGUAGE_CODE == "ar" %}لا توجد نتائج{% else %}Aucun sujet trouvé{% endif %}{% else %}{% if request.LANGUAGE_CODE == "ar" %}لا توجد مواضيع بعد{% else %}Aucun sujet pour le moment{% endif %}{% endif %}</h3>
+        <p>{% if query %}{% if request.LANGUAGE_CODE == "ar" %}جرّب كلمات أخرى للبحث.{% else %}Essayez d’autres mots pour votre recherche.{% endif %}{% else %}{% if request.LANGUAGE_CODE == "ar" %}كن أول من يطرح سؤالاً في هذا القسم.{% else %}Soyez le premier à poser une question dans cette rubrique.{% endif %}{% endif %}</p>
+      </div>
+      {% endif %}
+      {% if page.has_other_pages %}
+      <nav class="forum-pagination" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}صفحات المنتدى{% else %}Pages du forum{% endif %}">
+        {% if page.has_previous %}<a class="button button-light" href="?q={{ query|urlencode }}&page={{ page.previous_page_number }}">{% if request.LANGUAGE_CODE == "ar" %}السابق{% else %}Précédent{% endif %}</a>{% endif %}
+        <span>{% if request.LANGUAGE_CODE == "ar" %}صفحة{% else %}Page{% endif %} {{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="button button-light" href="?q={{ query|urlencode }}&page={{ page.next_page_number }}">{% if request.LANGUAGE_CODE == "ar" %}التالي{% else %}Suivant{% endif %}</a>{% endif %}
+      </nav>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}

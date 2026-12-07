@@ -1,0 +1,116 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}{{ topic.title }} — Forum islamique{% endblock %}
+
+{% block content %}
+<section class="community-page section-pad forum-page">
+  <div class="container forum-thread-container">
+    {% include "accueil/partials/community_messages.html" %}
+    <a class="text-link forum-back-link" href="{% url 'accueil:community_forum_category' topic.category.slug %}">← {% if request.LANGUAGE_CODE == "ar" %}العودة إلى القسم{% else %}Retour à la rubrique{% endif %}</a>
+    <article class="forum-post forum-topic-post">
+      <a class="forum-post-category" href="{% url 'accueil:community_forum_category' topic.category.slug %}">{% if request.LANGUAGE_CODE == "ar" %}{{ topic.category.name_ar }}{% else %}{{ topic.category.name_fr }}{% endif %}</a>
+      <h1>{{ topic.title }}</h1>
+      <div class="forum-post-meta">
+        <a href="{% url 'accueil:community_forum_member' topic.author_id %}">{{ topic.author.nickname }}</a>
+        <time datetime="{{ topic.created_at|date:'c' }}">{{ topic.created_at|date:"j F Y, H:i" }}</time>
+      </div>
+      {% if topic.body %}<div class="forum-post-body">{{ topic.body|linebreaksbr }}</div>{% endif %}
+      {% if topic.voice_message %}
+      <audio controls preload="none" src="{% url 'accueil:forum_topic_audio' topic.pk %}">Votre navigateur ne prend pas en charge l’audio.</audio>
+      {% endif %}
+      {% if profile.pk == topic.author_id %}
+      <div class="forum-post-actions">
+        <a class="text-link" href="{% url 'accueil:community_forum_edit_topic' topic.pk %}">Modifier mon sujet</a>
+        <form method="post" action="{% url 'accueil:community_forum_delete_topic' topic.pk %}" onsubmit="return confirm('Supprimer ce sujet et toutes ses réponses ?');">
+          {% csrf_token %}
+          <button class="text-button forum-danger-action" type="submit">Supprimer mon sujet</button>
+        </form>
+      </div>
+      {% elif profile and not topic_reported %}
+      <details class="forum-report">
+        <summary>Signaler ce sujet</summary>
+        <form method="post" action="{% url 'accueil:community_forum_report_topic' topic.pk %}">
+          {% csrf_token %}
+          {% include "accueil/partials/forum_report_fields.html" %}
+          <button class="button button-light" type="submit">Envoyer le signalement</button>
+        </form>
+      </details>
+      {% elif topic_reported %}
+      <p class="forum-report-done">Vous avez déjà signalé ce sujet.</p>
+      {% endif %}
+    </article>
+
+    <section class="forum-replies" id="reponses" aria-labelledby="forum-replies-title">
+      <div class="community-section-heading">
+        <div>
+          <span class="eyebrow"><span class="eyebrow-dot"></span>ÉCHANGE RESPECTUEUX</span>
+          <h2 id="forum-replies-title">Réponses <span>({{ replies|length }})</span></h2>
+        </div>
+      </div>
+      {% if replies %}
+      <div class="forum-reply-list">
+        {% for reply in replies %}
+        <article class="forum-post forum-reply-post{% if reply.is_verified %} forum-reply-verified{% endif %}" id="reponse-{{ reply.pk }}">
+          <div class="forum-post-meta">
+            <a href="{% url 'accueil:community_forum_member' reply.author_id %}">{{ reply.author.nickname }}</a>
+            <time datetime="{{ reply.created_at|date:'c' }}">{{ reply.created_at|date:"j F Y, H:i" }}</time>
+          </div>
+          {% if reply.is_verified %}
+          <span class="forum-verified-badge" title="Réponse relue par l’équipe du Centre">✓ Réponse vérifiée par l’équipe</span>
+          {% endif %}
+          <div class="forum-post-body">{{ reply.body|linebreaksbr }}</div>
+          <div class="forum-post-actions">
+            {% if profile.pk == reply.author_id %}
+            <a class="text-link" href="{% url 'accueil:community_forum_edit_reply' reply.pk %}">Modifier ma réponse</a>
+            <form method="post" action="{% url 'accueil:community_forum_delete_reply' reply.pk %}" onsubmit="return confirm('Supprimer cette réponse ?');">
+              {% csrf_token %}
+              <button class="text-button forum-danger-action" type="submit">Supprimer ma réponse</button>
+            </form>
+            {% elif profile and reply.pk not in reported_reply_ids %}
+            <details class="forum-report">
+              <summary>Signaler</summary>
+              <form method="post" action="{% url 'accueil:community_forum_report_reply' reply.pk %}">
+                {% csrf_token %}
+                {% include "accueil/partials/forum_report_fields.html" %}
+                <button class="button button-light" type="submit">Envoyer le signalement</button>
+              </form>
+            </details>
+            {% elif profile and reply.pk in reported_reply_ids %}
+            <span class="forum-report-done">Déjà signalée</span>
+            {% endif %}
+            {% if request.user.is_staff %}
+            <form method="post" action="{% url 'accueil:community_forum_moderation' %}">
+              {% csrf_token %}
+              <input type="hidden" name="reply_id" value="{{ reply.pk }}">
+              <input type="hidden" name="action" value="{% if reply.is_verified %}unverify_reply{% else %}verify_reply{% endif %}">
+              <button class="text-button" type="submit">{% if reply.is_verified %}Retirer la vérification{% else %}Vérifier cette réponse{% endif %}</button>
+            </form>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="forum-empty-state"><p>Aucune réponse pour le moment. Répondez avec bienveillance et en citant vos références.</p></div>
+      {% endif %}
+      {% if profile and not topic.is_hidden %}
+      <form class="forum-form forum-reply-form" method="post">
+        {% csrf_token %}
+        <h3>Ajouter une réponse</h3>
+        {% if reply_form.non_field_errors %}<div class="error-message" role="alert">{{ reply_form.non_field_errors }}</div>{% endif %}
+        <div class="form-field">
+          <label for="{{ reply_form.body.id_for_label }}">{{ reply_form.body.label }}</label>
+          {{ reply_form.body }}
+          {% for error in reply_form.body.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        <p class="form-privacy">Respectez la charte. Les réponses modifiées perdent leur statut de vérification jusqu’à une nouvelle relecture.</p>
+        <button class="button button-dark" type="submit">Publier ma réponse <span aria-hidden="true">↗</span></button>
+      </form>
+      {% elif not profile %}
+      <div class="forum-join-prompt"><p>Rejoignez la communauté pour répondre à ce sujet.</p><a class="button button-dark" href="{% url 'accueil:community_enter' %}">Rejoindre le forum <span aria-hidden="true">↗</span></a></div>
+      {% endif %}
+    </section>
+    {% include "accueil/partials/forum_charter.html" %}
+  </div>
+</section>
+{% endblock %}

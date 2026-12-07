@@ -1,0 +1,71 @@
+{% extends "accueil/base.html" %}
+{% load static %}
+
+{% block title %}{% if partner %}Discussion avec {{ partner.nickname }}{% else %}{{ destination.name }}{% endif %} — Communauté{% endblock %}
+
+{% block content %}
+<section class="community-page section-pad">
+  <div class="container community-chat-container">
+    <a class="text-link community-back-link" href="{{ back_url }}">← Tous les salons et messages</a>
+    <div class="community-chat-heading">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span>{% if partner %}CONVERSATION PRIVÉE{% else %}SALON PUBLIC{% endif %}</span>
+        <h1>{% if partner %}{{ partner.nickname }}{% else %}{{ destination.name }}{% endif %}</h1>
+        {% if destination.description and not partner %}<p>{{ destination.description }}</p>{% endif %}
+      </div>
+      <span class="community-online-label"><span></span>Discussion en direct</span>
+    </div>
+
+    <div class="community-chat-log" id="community-chat-log" data-poll-url="{{ poll_url }}" data-last-id="{{ last_message_id }}" aria-live="polite" aria-relevant="additions">
+      {% if chat_messages %}
+        {% for message in chat_messages %}
+        <article class="community-message{% if message.sender_id == profile.pk %} community-message-own{% endif %}" data-message-id="{{ message.pk }}">
+          <div class="community-message-header">
+            <strong>{{ message.sender.nickname }}</strong>
+            <time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"j F Y, H:i" }}</time>
+          </div>
+          {% if message.body %}<p>{{ message.body }}</p>{% endif %}
+          {% if message.voice_message %}
+          <audio controls preload="none" src="{% url 'accueil:community_audio' message.pk %}">Votre navigateur ne prend pas en charge l’audio.</audio>
+          {% endif %}
+        </article>
+        {% endfor %}
+      {% else %}
+      <p class="community-chat-empty" id="community-chat-empty">La discussion commence ici. Envoyez le premier message.</p>
+      {% endif %}
+    </div>
+    <p class="community-connection-status" id="community-connection-status" role="status">Connexion active. Les nouveaux messages arrivent automatiquement.</p>
+
+    <form class="community-message-form" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if message_form.non_field_errors %}<div class="error-message" role="alert">{{ message_form.non_field_errors }}</div>{% endif %}
+      <div class="form-field">
+        <label for="{{ message_form.body.id_for_label }}">{{ message_form.body.label }}</label>
+        {{ message_form.body }}
+        {% for error in message_form.body.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="community-audio-controls">
+        <div class="form-field community-audio-file">
+          <label for="{{ message_form.voice_message.id_for_label }}">{{ message_form.voice_message.label }}</label>
+          {{ message_form.voice_message }}
+          {% for error in message_form.voice_message.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          <span class="form-privacy">MP3, M4A, OGG, WAV, WEBM ou AAC · 15 Mo maximum. Écoutez votre message avant de l’envoyer.</span>
+        </div>
+        <div class="community-recorder">
+          <button class="button button-light" id="community-record-start" type="button">Enregistrer une note vocale</button>
+          <button class="button button-dark" id="community-record-stop" type="button" hidden>Terminer et écouter</button>
+          <button class="community-record-cancel" id="community-record-cancel" type="button" hidden>Annuler</button>
+          <span class="community-record-timer" id="community-record-timer" aria-hidden="true" hidden>00:00</span>
+          <p class="community-recorder-status" id="community-record-status" role="status"></p>
+        </div>
+      </div>
+      <div class="community-audio-review" id="community-audio-review" hidden>
+        <audio class="community-audio-preview" id="community-audio-preview" controls preload="metadata"></audio>
+        <button class="community-audio-remove" id="community-audio-remove" type="button">Supprimer l’audio</button>
+      </div>
+      <button class="button button-dark community-send-button" type="submit">Envoyer le message <span aria-hidden="true">↗</span></button>
+    </form>
+  </div>
+</section>
+<script src="{% static 'accueil/community.js' %}?v=3" defer></script>
+{% endblock %}

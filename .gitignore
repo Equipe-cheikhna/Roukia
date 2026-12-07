@@ -1,0 +1,28 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+centre_roukiaa.py
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+private_media/
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Fichiers système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/

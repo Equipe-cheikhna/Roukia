@@ -1,0 +1,32 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}Notifications — Forum islamique{% endblock %}
+
+{% block content %}
+<section class="community-page section-pad forum-page">
+  <div class="container forum-thread-container">
+    <a class="text-link forum-back-link" href="{% url 'accueil:community_forum' %}">← Retour au forum</a>
+    <header class="forum-heading">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span>VOTRE ESPACE</span>
+        <h1>Notifications</h1>
+        <p>Retrouvez les réponses publiées dans vos discussions.</p>
+      </div>
+      <span class="forum-notification-total">{{ forum_unread_count }} non lue(s)</span>
+    </header>
+    {% if notifications %}
+    <div class="forum-notification-list">
+      {% for notification in notifications %}
+      <a class="forum-notification-item{% if not notification.read_at %} forum-notification-unread{% endif %}" href="{% url 'accueil:community_forum_open_notification' notification.pk %}">
+        <span class="community-avatar" aria-hidden="true">{{ notification.reply.author.nickname|first|upper }}</span>
+        <span><strong>{{ notification.reply.author.nickname }}</strong> a répondu à <strong>{{ notification.reply.topic.title }}</strong><time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"j F Y, H:i" }}</time></span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="forum-empty-state"><h2>Aucune notification</h2><p>Les réponses à vos sujets et discussions apparaîtront ici.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

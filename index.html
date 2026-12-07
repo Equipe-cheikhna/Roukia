@@ -1,0 +1,210 @@
+{% extends "accueil/base.html" %}
+{% load static %}
+
+{% block title %}{{ site_text.home.title }}{% endblock %}
+
+{% block content %}
+<section class="hero" id="accueil">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> {{ site_text.home.eyebrow }}</span>
+      <h1>{{ site_text.home.title_start }}<br>{{ site_text.home.title_end }} <em>{{ site_text.home.title_emphasis }}</em></h1>
+      <p class="hero-intro">{{ site_text.home.intro }}</p>
+      <div class="hero-actions">
+        <a class="button button-dark" href="#contact">{{ site_text.home.contact_cta }} <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="#apropos">{{ site_text.home.approach_cta }} <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-note">
+        <span class="note-line" aria-hidden="true"></span>
+        <span>{{ site_text.home.note }}</span>
+      </div>
+    </div>
+    <div class="hero-art" role="img" aria-label="{{ site_text.home.art_aria }}">
+      <div class="art-sun"></div>
+      <div class="art-arch"></div>
+      <div class="art-stem stem-one"></div>
+      <div class="art-stem stem-two"></div>
+      <div class="art-leaf leaf-one"></div>
+      <div class="art-leaf leaf-two"></div>
+      <div class="art-leaf leaf-three"></div>
+      <div class="art-leaf leaf-four"></div>
+      <div class="art-vase"></div>
+      <span class="art-caption">{{ site_text.home.art_caption }}</span>
+      <span class="art-index">01 — 03</span>
+    </div>
+  </div>
+  <div class="hero-bottom container">
+    <span>{{ site_text.home.bottom_first }}</span>
+    <a href="#apropos" aria-label="{{ site_text.home.scroll_aria }}">↓</a>
+    <span>{{ site_text.home.bottom_last }}</span>
+  </div>
+</section>
+
+<section class="site-sections" aria-label="{{ site_text.home.site_sections_aria }}">
+  <div class="container site-sections-inner">
+    <h2>{{ site_text.home.site_sections_title }}</h2>
+    <div class="site-sections-list">
+      {% for section in site_text.home.site_sections %}
+      <a class="site-section-row" href="{{ section.href }}">
+        <img
+          class="site-section-image"
+          src="{% static section.image %}"
+          width="68"
+          height="68"
+          alt="{{ section.image_alt }}"
+          loading="lazy"
+        >
+        <span class="site-section-copy">
+          <strong><span class="site-section-number">{{ forloop.counter }}.</span> {{ section.title }}</strong>
+          <span>{{ section.description }}</span>
+        </span>
+        <span class="site-section-arrow" aria-hidden="true">↗</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="approach section-pad" id="apropos">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> {{ site_text.home.approach_label }}</span>
+      <h2>{{ site_text.home.approach_title_start }}<br>{{ site_text.home.approach_title_end }} <em>{{ site_text.home.approach_title_emphasis }}</em></h2>
+      <p>{{ site_text.home.approach_intro }}</p>
+    </div>
+    <div class="values-grid">
+      {% for value in site_text.home.values %}
+      <article class="value-card">
+        <span class="value-number">{{ forloop.counter|stringformat:"02d" }}</span>
+        <span class="value-icon {% if forloop.counter == 2 %}icon-care{% elif forloop.counter == 3 %}icon-welcome{% else %}icon-listen{% endif %}" aria-hidden="true"><span></span></span>
+        <h3>{{ value.0 }}</h3>
+        <p>{{ value.1 }}</p>
+        <span class="card-rule" aria-hidden="true"></span>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="invitation">
+  <div class="container invitation-inner">
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> {{ site_text.home.invitation_label }}</span>
+    <p>{{ site_text.home.invitation_first }}<br><em>{{ site_text.home.invitation_emphasis }}</em></p>
+    <a class="button button-light" href="#contact">{{ site_text.home.invitation_cta }} <span aria-hidden="true">↗</span></a>
+    <span class="invitation-mark" aria-hidden="true">R</span>
+  </div>
+</section>
+
+<section class="ruqya-promo">
+  <div class="container ruqya-promo-inner">
+    <div>
+      <span class="eyebrow"><span class="eyebrow-dot"></span> {{ site_text.home.promo_label }}</span>
+      <h2>{{ site_text.home.promo_title }} <em>{{ site_text.home.promo_emphasis }}</em></h2>
+      <p>{{ site_text.home.promo_intro }}</p>
+    </div>
+    <a class="button button-dark" href="{% url 'accueil:ruqya' %}">{{ site_text.home.promo_cta }} <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+
+<section class="contact-section section-pad" id="contact">
+  <div class="container contact-grid">
+    <div class="contact-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> {{ site_text.home.contact_label }}</span>
+      <h2>{{ site_text.home.contact_title_start }}<br>{{ site_text.home.contact_title_end }} <em>{{ site_text.home.contact_title_emphasis }}</em></h2>
+      <p>{{ site_text.home.contact_intro }}</p>
+      <div class="contact-details">
+        <h3>{{ site_text.home.phone_heading }}</h3>
+        <div class="contact-number">
+          <a class="phone-link" href="tel:+23594928608">+235 94 92 86 08</a>
+          <a class="whatsapp-link" href="https://wa.me/23594928608" target="_blank" rel="noopener noreferrer" aria-label="{{ site_text.home.whatsapp_one }}">WhatsApp <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="contact-number">
+          <a class="phone-link" href="tel:+23585070196">+235 85 07 01 96</a>
+          <a class="whatsapp-link" href="https://wa.me/23585070196" target="_blank" rel="noopener noreferrer" aria-label="{{ site_text.home.whatsapp_two }}">WhatsApp <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="team-locations">
+        <span class="location-mark" aria-hidden="true">✳</span>
+        <div>
+          <h3>{{ site_text.home.teams_heading }}</h3>
+          <p>{{ site_text.home.city_one }} <span aria-hidden="true">·</span> {{ site_text.home.city_two }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form-wrap">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="{% if 'error' in message.tags %}error-message{% else %}success-message{% endif %}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      <form class="contact-form" method="post" enctype="multipart/form-data" action="{% url 'accueil:home' %}#contact">
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-field">
+            <label for="{{ form.name.id_for_label }}">{{ site_text.home.name_label }}</label>
+            {{ form.name }}
+            {% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.email.id_for_label }}">{{ site_text.home.email_label }}</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="{{ form.phone.id_for_label }}">{{ site_text.home.phone_label }} <span>{{ site_text.home.optional }}</span></label>
+            {{ form.phone }}
+            {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.subject.id_for_label }}">{{ site_text.home.subject_label }}</label>
+            {{ form.subject }}
+            {% for error in form.subject.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+        {% if form.non_field_errors %}
+          {% for error in form.non_field_errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        {% endif %}
+        <fieldset class="contact-method">
+          <legend>Comment souhaitez-vous écrire ?</legend>
+          <div class="contact-method-options" role="radiogroup" aria-label="Mode de contact">
+            <button class="contact-method-button is-active" id="contact-method-message" type="button" role="radio" aria-checked="true" aria-controls="contact-message-panel">
+              <span aria-hidden="true">✎</span> Message
+            </button>
+            <button class="contact-method-button" id="contact-method-voice" type="button" role="radio" aria-checked="false" aria-controls="contact-voice-panel">
+              <span aria-hidden="true">●</span> Vocal
+            </button>
+          </div>
+        </fieldset>
+        <div class="contact-message-panel" id="contact-message-panel">
+          <div class="form-field">
+            <label for="{{ form.message.id_for_label }}">{{ site_text.home.message_label }}</label>
+            {{ form.message }}
+            {% for error in form.message.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+        <div class="contact-voice-panel" id="contact-voice-panel" hidden>
+          <div class="form-field">
+            <label for="{{ form.voice_message.id_for_label }}">Message vocal</label>
+            {{ form.voice_message }}
+            {% for error in form.voice_message.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <button class="button button-light" id="contact-record-start" type="button">Enregistrer une note vocale</button>
+          <button class="button button-dark" id="contact-record-stop" type="button" hidden>Terminer et écouter</button>
+          <button class="contact-record-cancel" id="contact-record-cancel" type="button" hidden>Annuler</button>
+          <span class="contact-record-timer" id="contact-record-timer" hidden>00:00</span>
+          <p class="contact-record-status" id="contact-record-status" role="status"></p>
+          <div class="contact-audio-review" id="contact-audio-review" hidden>
+            <audio id="contact-audio-preview" controls preload="metadata"></audio>
+            <button class="contact-audio-remove" id="contact-audio-remove" type="button">Supprimer l’audio</button>
+          </div>
+        </div>
+        <button class="button button-dark submit-button" type="submit">{{ site_text.home.submit }} <span aria-hidden="true">↗</span></button>
+        <p class="form-privacy">{{ site_text.home.privacy }}</p>
+      </form>
+    </div>
+  </div>
+</section>
+<script src="{% static 'accueil/contact.js' %}?v=1" defer></script>
+{% endblock %}

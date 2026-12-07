@@ -1,0 +1,173 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}Gestion des publications — Centre Roukia{% endblock %}
+
+{% block content %}
+<section class="publication-page section-pad">
+  <div class="container">
+    <div class="publication-management-heading">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span>ESPACE ÉDITEUR</span>
+        <h1>{% if publication %}Modifier une publication{% else %}Gérer les publications{% endif %}</h1>
+        <p>Rédigez un texte et ajoutez des photos, vidéos, fichiers audio ou documents. Aucun code à écrire.</p>
+        <p><a class="text-link" href="{% url 'admin:accueil_publicationcomment_changelist' %}">Gérer les commentaires ({{ comment_count }}) ↗</a></p>
+      </div>
+      <a class="text-link" href="{% url 'accueil:publications' %}">Voir la page publique ↗</a>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}<p class="{% if 'error' in message.tags %}error-message{% else %}success-message{% endif %}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</p>{% endfor %}
+    {% endif %}
+
+    <div class="editor-stats">
+      <a class="editor-stat-card" href="?status=all">
+        <span>Total des publications</span>
+        <strong>{{ publication_stats.total }}</strong>
+      </a>
+      <a class="editor-stat-card" href="?status=published">
+        <span>En ligne</span>
+        <strong>{{ publication_stats.published }}</strong>
+      </a>
+      <a class="editor-stat-card" href="?status=draft">
+        <span>Brouillons</span>
+        <strong>{{ publication_stats.drafts }}</strong>
+      </a>
+      <a class="editor-stat-card" href="{% url 'admin:accueil_publicationcomment_changelist' %}">
+        <span>Commentaires</span>
+        <strong>{{ comment_count }}</strong>
+      </a>
+      <a class="editor-stat-card" href="{% url 'admin:accueil_contactrequest_changelist' %}">
+        <span>Demandes reçues</span>
+        <strong>{{ contact_request_count }}</strong>
+      </a>
+    </div>
+
+    <nav class="editor-shortcuts" aria-label="Raccourcis de gestion">
+      <a class="button button-dark" href="{% url 'accueil:create_publication' %}">＋ Nouvelle publication</a>
+      <a class="text-link" href="{% url 'admin:accueil_publicationcomment_changelist' %}">Lire les commentaires ↗</a>
+      <a class="text-link" href="{% url 'admin:accueil_contactrequest_changelist' %}">Voir les demandes de contact ↗</a>
+      <a class="text-link" href="{% url 'accueil:publications' %}">Ouvrir le site public ↗</a>
+    </nav>
+
+    <form class="publication-form-card" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="error-message" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-field">
+        <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+        {{ form.title }}
+        {% for error in form.title.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+        {{ form.category }}
+        {% for error in form.category.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.content.id_for_label }}">{{ form.content.label }}</label>
+        {{ form.content }}
+        {% for error in form.content.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.media_files.id_for_label }}">{{ form.media_files.label }}</label>
+        {{ form.media_files }}
+        <p class="form-privacy">{{ form.media_files.help_text }}</p>
+        {% for error in form.media_files.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <label class="publication-checkbox">{{ form.is_published }}<span>{{ form.is_published.label }}</span></label>
+      {% for error in form.is_published.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      <div class="publication-form-actions">
+        <button class="button button-dark" type="submit">{% if publication %}Enregistrer les modifications{% else %}Publier{% endif %} <span aria-hidden="true">↗</span></button>
+        {% if publication %}<a class="text-link" href="{% url 'accueil:manage_publications' %}">Annuler</a>{% endif %}
+      </div>
+    </form>
+    {% if publication and publication.attachments.all %}
+    <div class="publication-form-card publication-existing-files">
+      <h2>Fichiers déjà ajoutés</h2>
+      {% for attachment in publication.attachments.all %}
+      <div class="publication-existing-file">
+        <span>{{ attachment }}</span>
+        <form method="post" action="{% url 'accueil:delete_publication_attachment' publication.pk attachment.pk %}">
+          {% csrf_token %}
+          <button class="text-button" type="submit">Retirer</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="publication-list-heading">
+      <h2>Vos publications</h2>
+      <span>{{ publications.paginator.count }} résultat(s)</span>
+    </div>
+    <form class="publication-search-form" method="get" action="{% url 'accueil:manage_publications' %}">
+      <div class="publication-search-field">
+        <label for="publication-search">Rechercher</label>
+        <input id="publication-search" type="search" name="q" value="{{ search_query }}" placeholder="Titre, rubrique ou texte">
+      </div>
+      <div class="publication-search-field">
+        <label for="publication-status">Afficher</label>
+        <select id="publication-status" name="status">
+          <option value="all" {% if status_filter == "all" %}selected{% endif %}>Tout</option>
+          <option value="published" {% if status_filter == "published" %}selected{% endif %}>En ligne</option>
+          <option value="draft" {% if status_filter == "draft" %}selected{% endif %}>Brouillons</option>
+        </select>
+      </div>
+      <button class="button button-dark" type="submit">Rechercher / filtrer</button>
+      {% if search_query or status_filter != "all" %}<a class="text-link" href="{% url 'accueil:manage_publications' %}">Effacer les filtres</a>{% endif %}
+    </form>
+
+    {% if publications %}
+    <div class="publication-management-list">
+      {% for item in publications %}
+      <article class="publication-management-item">
+        <div>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.created_at|date:"j F Y" }} · {% if item.is_published %}En ligne{% else %}Brouillon{% endif %} · {{ item.attachments.count }} fichier(s) · {{ item.comments.count }} commentaire(s)</p>
+        </div>
+        <div class="publication-item-actions">
+          {% if item.is_published %}<a class="text-link" href="{% url 'accueil:publication_detail' item.pk %}">Voir ↗</a>{% endif %}
+          <a class="text-link" href="{% url 'accueil:edit_publication' item.pk %}">Modifier</a>
+          <form method="post" action="{% url 'accueil:toggle_publication_status' item.pk %}{% if query_params %}?{{ query_params }}{% endif %}">
+            {% csrf_token %}
+            <button class="text-button publication-status-button" type="submit">{% if item.is_published %}Dépublier{% else %}Publier{% endif %}</button>
+          </form>
+          <a class="text-link publication-delete-link" href="{% url 'accueil:delete_publication' item.pk %}">Supprimer</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% if publications.has_other_pages %}
+    <nav class="publication-pagination" aria-label="Pages des publications">
+      {% if publications.has_previous %}<a class="button button-dark" href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ publications.previous_page_number }}">Précédent</a>{% endif %}
+      <span>Page {{ publications.number }} / {{ publications.paginator.num_pages }}</span>
+      {% if publications.has_next %}<a class="button button-dark" href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ publications.next_page_number }}">Suivant</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <p class="publication-empty">{% if search_query or status_filter != "all" %}Aucune publication ne correspond à ces filtres.{% else %}Aucune publication pour le moment.{% endif %}</p>
+    {% endif %}
+
+    <section class="editor-recent-comments">
+      <div class="publication-list-heading">
+        <h2>Derniers commentaires</h2>
+        <a class="text-link" href="{% url 'admin:accueil_publicationcomment_changelist' %}">Tout gérer ↗</a>
+      </div>
+      {% if recent_comments %}
+      <div class="publication-management-list">
+        {% for comment in recent_comments %}
+        <article class="editor-recent-comment">
+          <div>
+            <h3>{{ comment.author_name }} <span>sur « {{ comment.publication.title }} »</span></h3>
+            <p>{{ comment.body|truncatechars:150 }}</p>
+          </div>
+          <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"j F Y, H:i" }}</time>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="publication-empty">Aucun commentaire reçu pour le moment.</p>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}Choisir un pseudonyme — Communauté{% endblock %}
+
+{% block content %}
+<section class="community-page section-pad">
+  <div class="container community-entry-card">
+    <span class="eyebrow"><span class="eyebrow-dot"></span>VOS PROFILS</span>
+    <h1>Choisir un pseudonyme</h1>
+    <p>Plusieurs pseudonymes sont rattachés à votre compte. Choisissez celui avec lequel vous souhaitez participer.</p>
+    <div class="community-profile-options">
+      {% for profile in profiles %}
+      <form method="post" action="{% url 'accueil:community_change_profile' %}">
+        {% csrf_token %}
+        <input type="hidden" name="profile_id" value="{{ profile.pk }}">
+        <button class="community-profile-option" type="submit">
+          <span class="community-avatar" aria-hidden="true">{{ profile.nickname|first|upper }}</span>
+          <span>{{ profile.nickname }}</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+      </form>
+      {% endfor %}
+    </div>
+    <form class="community-logout-form" method="post" action="{% url 'accueil:community_logout' %}">
+      {% csrf_token %}
+      <button class="text-button" type="submit">Se déconnecter</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

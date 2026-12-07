@@ -1,0 +1,27 @@
+{% extends "accueil/base.html" %}
+
+{% block title %}Modifier une réponse — Forum{% endblock %}
+
+{% block content %}
+<section class="community-page section-pad forum-page">
+  <div class="container forum-form-container">
+    {% include "accueil/partials/community_messages.html" %}
+    <a class="text-link forum-back-link" href="{% url 'accueil:community_forum_topic' reply.topic_id %}#reponse-{{ reply.pk }}">← Retour au sujet</a>
+    <div class="forum-form-card">
+      <span class="eyebrow"><span class="eyebrow-dot"></span>FORUM ISLAMIQUE</span>
+      <h1>Modifier votre réponse</h1>
+      <p>Une modification retire le badge « Réponse vérifiée par l’équipe » jusqu’à une nouvelle relecture.</p>
+      <form class="forum-form" method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="error-message" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-field">
+          <label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+          {{ form.body }}
+          {% for error in form.body.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="button button-dark" type="submit">Enregistrer la réponse <span aria-hidden="true">↗</span></button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

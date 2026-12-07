@@ -1,0 +1,126 @@
+{% extends "accueil/base.html" %}
+{% load static %}
+
+{% block title %}{{ site_text.ruqya.title }}{% endblock %}
+{% block meta_description %}{{ site_text.ruqya.description }}{% endblock %}
+{% block brand_aria %}{{ site_text.ruqya.brand_aria }}{% endblock %}
+{% block header_brand_content %}<img class="brand-logo brand-logo-header" src="{% static 'accueil/centre-cheikhna-logo.png' %}" width="282" height="228" alt="{{ site_text.ruqya.logo_alt }}">{% endblock %}
+{% block footer_brand_content %}<img class="brand-logo brand-logo-footer" src="{% static 'accueil/centre-cheikhna-logo.png' %}" width="282" height="228" alt="{{ site_text.ruqya.logo_alt }}">{% endblock %}
+{% block footer_tagline %}{{ site_text.ruqya.footer_tagline }}{% endblock %}
+{% block footer_copyright %}{{ site_text.base.ruqya_copyright }}{% endblock %}
+
+{% block content %}
+<section class="ruqya-hero">
+  <div class="container ruqya-hero-inner">
+    <span class="eyebrow"><span class="eyebrow-dot"></span> {{ site_text.ruqya.eyebrow }}</span>
+    <h1>{{ site_text.ruqya.title_start }}<br>{{ site_text.ruqya.title_end }} <em>{{ site_text.ruqya.title_emphasis }}</em></h1>
+    <img class="ruqya-cover" src="{% static 'accueil/ruqya-cover.webp' %}" width="474" height="335" alt="{{ site_text.ruqya.cover_alt }}" fetchpriority="high">
+    <p class="bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+    <p class="ruqya-greeting">{{ site_text.ruqya.greeting }}</p>
+    <p class="ruqya-intro">{{ site_text.ruqya.intro_before }} <strong>Rouqya Chariya</strong>{{ site_text.ruqya.intro_after }}</p>
+    <div class="ruqya-hero-actions">
+      <a class="button button-dark" href="#ressources">{{ site_text.ruqya.resources_cta }} <span aria-hidden="true">↓</span></a>
+      <a class="text-link" href="#formation">{{ site_text.ruqya.training_cta }} <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="ruqya-resources section-pad" id="ressources">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> {{ site_text.ruqya.resources_label }}</span>
+      <h2>{{ site_text.ruqya.resources_title_start }}<br><em>{{ site_text.ruqya.resources_title_emphasis }}</em></h2>
+      <p>{{ site_text.ruqya.resources_intro }}</p>
+    </div>
+    <div class="ruqya-resource-grid">
+      {% for resource in site_text.ruqya.resources %}
+      <article class="ruqya-resource">
+        <span class="resource-number">{{ forloop.counter|stringformat:"02d" }}</span>
+        <h3>{{ resource.0 }}</h3>
+        <p>{{ resource.1 }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="ruqya-training section-pad" id="formation" aria-labelledby="formation-title">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> {{ site_text.ruqya.training_label }}</span>
+      <h2 id="formation-title">{{ site_text.ruqya.training_title_start }}<br><em>{{ site_text.ruqya.training_title_emphasis }}</em></h2>
+      <p>{{ site_text.ruqya.training_subtitle }}</p>
+    </div>
+    <div class="training-objective">
+      <h3>{{ site_text.ruqya.training_objective_label }}</h3>
+      <p>{{ site_text.ruqya.training_objective }}</p>
+    </div>
+    <div class="training-grid">
+      {% for module in site_text.ruqya.training_modules %}
+      <details class="training-module">
+        <summary><span class="training-module-number">{{ forloop.counter|stringformat:"02d" }}</span><span>{{ module.0 }}</span></summary>
+        <ol>
+          {% for topic in module.1 %}
+          <li>{{ topic }}</li>
+          {% endfor %}
+        </ol>
+      </details>
+      {% endfor %}
+    </div>
+    <div class="training-details">
+      <div class="training-details-panel">
+        <h3>{{ site_text.ruqya.training_info_title }}</h3>
+        <dl class="training-facts">
+          {% for detail in site_text.ruqya.training_details %}
+          <div class="training-fact">
+            <dt>{{ detail.0 }}</dt>
+            <dd>{{ detail.1 }}</dd>
+          </div>
+          {% endfor %}
+        </dl>
+      </div>
+      <div class="training-details-panel training-caution">
+        <h3>{{ site_text.ruqya.training_notice_label }}</h3>
+        <p>{{ site_text.ruqya.training_notice }}</p>
+      </div>
+    </div>
+    <p class="training-motto"><strong>{{ site_text.ruqya.training_motto_label }} :</strong> {{ site_text.ruqya.training_motto }}</p>
+    <a class="button button-dark training-contact" href="{% url 'accueil:home' %}#contact">{{ site_text.ruqya.training_contact_cta }} <span aria-hidden="true">↗</span></a>
+    <a class="text-link training-founder-link" href="{% url 'accueil:founder' %}">{{ site_text.ruqya.training_founder_cta }} <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+
+<section class="ruqya-founder-preview" aria-labelledby="founder-preview-title">
+  <div class="container founder-preview-layout">
+    <div class="founder-preview-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> {{ site_text.ruqya.founder_preview.label }}</span>
+      <h2 id="founder-preview-title">{{ site_text.ruqya.founder_preview.title }}</h2>
+      <p>{{ site_text.ruqya.founder_preview.intro }}</p>
+      <a class="button button-dark" href="{% url 'accueil:founder' %}">{{ site_text.ruqya.founder_preview.link }} <span aria-hidden="true">↗</span></a>
+    </div>
+    <aside class="founder-preview-card">
+      <span class="founder-monogram" aria-hidden="true">MS</span>
+      <h3>{{ site_text.ruqya.founder_preview.name }}</h3>
+      <p>{{ site_text.ruqya.founder_preview.role }}</p>
+      <span class="founder-experience">{{ site_text.ruqya.founder_preview.experience }}</span>
+    </aside>
+  </div>
+</section>
+
+<section class="ruqya-mission">
+  <div class="container ruqya-mission-inner">
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> {{ site_text.ruqya.mission_label }}</span>
+    <h2>{{ site_text.ruqya.mission_title_start }}<br><em>{{ site_text.ruqya.mission_title_emphasis }}</em></h2>
+    <p>{{ site_text.ruqya.mission_first }}</p>
+    <p>{{ site_text.ruqya.mission_second }}</p>
+    <p class="ruqya-dua">{{ site_text.ruqya.dua }}</p>
+  </div>
+</section>
+
+<section class="ruqya-note">
+  <div class="container">
+    <p>{{ site_text.ruqya.health_note }}</p>
+    <a class="text-link" href="{% url 'accueil:home' %}">{{ site_text.ruqya.return_home }} <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+{% endblock %}

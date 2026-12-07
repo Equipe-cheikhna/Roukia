@@ -1,0 +1,69 @@
+{% extends "accueil/base.html" %}
+{% load static %}
+
+{% block title %}{% if is_editing %}Modifier le sujet{% else %}Publier un sujet{% endif %} — Forum{% endblock %}
+
+{% block content %}
+<section class="community-page section-pad forum-page">
+  <div class="container forum-form-container">
+    {% include "accueil/partials/community_messages.html" %}
+    <a class="text-link forum-back-link" href="{% if is_editing %}{% url 'accueil:community_forum_topic' topic.pk %}{% else %}{% url 'accueil:community_forum' %}{% endif %}">← Retour au forum</a>
+    <div class="forum-form-card">
+      <span class="eyebrow"><span class="eyebrow-dot"></span>FORUM ISLAMIQUE</span>
+      <h1>{% if is_editing %}Modifier votre sujet{% else %}Poser une question ou publier un sujet{% endif %}</h1>
+      <p>Choisissez la rubrique la plus adaptée et rédigez votre message avec respect. Évitez de partager des informations privées.</p>
+      <form class="forum-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="error-message" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+        {% if field.name != "body" and field.name != "voice_message" %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="form-privacy">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+        <fieldset class="contact-method">
+          <legend>Comment souhaitez-vous publier ?</legend>
+          <div class="contact-method-options" role="radiogroup" aria-label="Mode de publication">
+            <button class="contact-method-button is-active" id="topic-method-message" type="button" role="radio" aria-checked="true" aria-controls="topic-message-panel">
+              <span aria-hidden="true">✎</span> Message
+            </button>
+            <button class="contact-method-button" id="topic-method-voice" type="button" role="radio" aria-checked="false" aria-controls="topic-voice-panel">
+              <span aria-hidden="true">●</span> Vocal
+            </button>
+          </div>
+        </fieldset>
+        <div class="topic-message-panel" id="topic-message-panel">
+          <div class="form-field">
+            <label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+            {{ form.body }}
+            {% for error in form.body.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+        <div class="topic-voice-panel" id="topic-voice-panel" hidden>
+          <div class="form-field">
+            <label for="{{ form.voice_message.id_for_label }}">{{ form.voice_message.label }}</label>
+            {{ form.voice_message }}
+            {% for error in form.voice_message.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+          <button class="button button-light" id="topic-record-start" type="button">Enregistrer une note vocale</button>
+          <button class="button button-dark" id="topic-record-stop" type="button" hidden>Terminer et écouter</button>
+          <button class="contact-record-cancel" id="topic-record-cancel" type="button" hidden>Annuler</button>
+          <span class="contact-record-timer" id="topic-record-timer" hidden>00:00</span>
+          <p class="contact-record-status" id="topic-record-status" role="status"></p>
+          <div class="contact-audio-review" id="topic-audio-review" hidden>
+            <audio id="topic-audio-preview" controls preload="metadata"></audio>
+            <button class="contact-audio-remove" id="topic-audio-remove" type="button">Supprimer l’audio</button>
+          </div>
+        </div>
+        <button class="button button-dark" type="submit">{% if is_editing %}Enregistrer les modifications{% else %}Publier le sujet{% endif %} <span aria-hidden="true">↗</span></button>
+      </form>
+    </div>
+    {% include "accueil/partials/forum_charter.html" %}
+  </div>
+</section>
+<script src="{% static 'accueil/forum_topic.js' %}?v=1" defer></script>
+{% endblock %}
